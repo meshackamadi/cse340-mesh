@@ -3,6 +3,8 @@ import { fileURLToPath } from 'url';
 import path from 'path';
 import { testConnection } from './src/models/db.js';
 import router from './src/routes.js';
+import session from 'express-session';
+import flash from './src/middleware/flash.js';
 
 // Define the application environment
 const NODE_ENV = process.env.NODE_ENV?.toLowerCase() || 'production';
@@ -14,6 +16,11 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+const sessionSecret = process.env.SESSION_SECRET;
+
+if (!sessionSecret) {
+    throw new Error('SESSION_SECRET must be set to enable session-backed flash messages.');
+}
 
  // Allow Express to receive and process common POST data
 app.use(express.urlencoded({ extended: true }));
@@ -27,6 +34,21 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 // Parse form submissions
 app.use(express.urlencoded({ extended: true }));
+
+// Initialize sessions before flash messages access req.session
+app.use(session({
+    secret: sessionSecret,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: NODE_ENV === 'production'
+    }
+}));
+
+// Use flash message middleware
+app.use(flash);
 
 // Set EJS as the templating engine
 app.set('view engine', 'ejs');
