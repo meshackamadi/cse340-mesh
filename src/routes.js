@@ -14,6 +14,10 @@ import {
     showCategoryDetailsPage
 } from './controllers/categories.js';
 import { testErrorPage } from './controllers/errors.js';
+import {
+    showNewOrganizationForm,
+    processNewOrganizationForm
+} from './controllers/organizations.js';
 
 const router = express.Router();
 
@@ -24,6 +28,9 @@ router.get('/projects', showProjectsPage);
 router.get('/project/:id', showProjectDetailsPage);
 router.get('/categories', showCategoriesPage);
 router.get('/category/:id', showCategoryDetailsPage);
+// Route for the new organization form/page
+router.get('/new-organization', showNewOrganizationForm);
+router.post('/new-organization', processNewOrganizationForm);
 
 // Error-handling routes
 router.get('/test-error', testErrorPage);
