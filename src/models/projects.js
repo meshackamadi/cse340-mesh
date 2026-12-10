@@ -43,6 +43,7 @@ const getUpcomingProjects = async (numberOfProjects) => {
             service_project.project_title AS title,
             NULL::text AS description,
             TO_CHAR(service_project.project_date, 'FMMonth DD, YYYY') AS date,
+            TO_CHAR(service_project.project_date, 'YYYY-MM-DD') AS date_raw,
             NULL::text AS location,
             service_project.organization_id,
             organization.name AS organization_name
@@ -66,6 +67,7 @@ const getProjectDetails = async (id) => {
             service_project.project_title AS title,
             NULL::text AS description,
             TO_CHAR(service_project.project_date, 'FMMonth DD, YYYY') AS date,
+            TO_CHAR(service_project.project_date, 'YYYY-MM-DD') AS date_raw,
             NULL::text AS location,
             service_project.organization_id,
             organization.name AS organization_name
@@ -80,9 +82,48 @@ const getProjectDetails = async (id) => {
     return result.rows.length > 0 ? result.rows[0] : null;
 };
 
+const createProject = async (title, projectDate, organizationId) => {
+    const query = `
+        INSERT INTO public.service_project (project_title, project_date, organization_id)
+        VALUES ($1, $2, $3)
+        RETURNING project_id;
+    `;
+    const result = await db.query(query, [title, projectDate, organizationId]);
+    if (result.rows.length === 0) throw new Error('Failed to create service project');
+    return result.rows[0].project_id;
+};
+
+const updateProject = async (projectId, title, projectDate, organizationId) => {
+    const query = `
+        UPDATE public.service_project
+        SET project_title = $1, project_date = $2, organization_id = $3
+        WHERE project_id = $4
+        RETURNING project_id;
+    `;
+    const result = await db.query(query, [title, projectDate, organizationId, projectId]);
+    return result.rows.length > 0 ? result.rows[0].project_id : null;
+};
+
+const replaceProjectCategories = async (projectId, categoryIds) => {
+    await db.query(
+        'DELETE FROM public.service_project_category WHERE project_id = $1;',
+        [projectId]
+    );
+    for (const categoryId of categoryIds) {
+        await db.query(
+            `INSERT INTO public.service_project_category (project_id, category_id)
+             VALUES ($1, $2);`,
+            [projectId, categoryId]
+        );
+    }
+};
+
 export {
     getAllProjects,
     getProjectsByOrganizationId,
     getUpcomingProjects,
-    getProjectDetails
+    getProjectDetails,
+    createProject,
+    updateProject,
+    replaceProjectCategories
 };

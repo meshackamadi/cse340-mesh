@@ -3,6 +3,7 @@
 <main>
     <% if (project) { %>
         <h1><%= title %></h1>
+        <p><a href="/edit-project/<%= project.project_id %>">Edit this service project</a></p>
         <h2><%= project.title || project.project_title %></h2>
         <p><strong>Description:</strong> <%= project.description || 'No description available.' %></p>
         <p><strong>Date:</strong> <%= project.date || project.project_date %></p>
