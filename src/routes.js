@@ -23,6 +23,16 @@ import {
 } from './controllers/categories.js';
 import { testErrorPage } from './controllers/errors.js';
 import {
+    showRegisterForm,
+    processRegistration,
+    showLoginForm,
+    processLogin,
+    processLogout,
+    showDashboard
+} from './controllers/auth.js';
+import { showUsersPage } from './controllers/users.js';
+import { requireLogin, requireRole } from './middleware/auth.js';
+import {
     showNewOrganizationForm,
     processNewOrganizationForm,
     showEditOrganizationForm,
@@ -32,6 +42,13 @@ import {
 const router = express.Router();
 
 router.get('/', showHomePage);
+router.get('/register', showRegisterForm);
+router.post('/register', processRegistration);
+router.get('/login', showLoginForm);
+router.post('/login', processLogin);
+router.post('/logout', processLogout);
+router.get('/dashboard', requireLogin, showDashboard);
+router.get('/users', requireLogin, requireRole('admin'), showUsersPage);
 router.get('/organizations', showOrganizationsPage);
 router.get('/organization/:id', showOrganizationDetailsPage);
 router.get('/projects', showProjectsPage);

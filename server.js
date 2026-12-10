@@ -5,6 +5,7 @@ import { testConnection } from './src/models/db.js';
 import router from './src/routes.js';
 import session from 'express-session';
 import flash from './src/middleware/flash.js';
+import { exposeCurrentUser } from './src/middleware/auth.js';
 
 // Define the application environment
 const NODE_ENV = process.env.NODE_ENV?.toLowerCase() || 'production';
@@ -17,6 +18,10 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 const sessionSecret = process.env.SESSION_SECRET;
+
+if (NODE_ENV === 'production') {
+    app.set('trust proxy', 1);
+}
 
 if (!sessionSecret) {
     throw new Error('SESSION_SECRET must be set to enable session-backed flash messages.');
@@ -49,6 +54,7 @@ app.use(session({
 
 // Use flash message middleware
 app.use(flash);
+app.use(exposeCurrentUser);
 
 // Set EJS as the templating engine
 app.set('view engine', 'ejs');

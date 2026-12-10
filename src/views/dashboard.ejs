@@ -1,0 +1,10 @@
+<%- include('partials/header') %>
+<main>
+    <h1><%= title %></h1>
+    <h2>Welcome, <%= currentUser.name %></h2>
+    <p>Signed in as <%= currentUser.email %> (<%= currentUser.role %>).</p>
+    <% if (currentUser.role === 'admin') { %>
+        <p><a href="/users">View all registered users</a></p>
+    <% } %>
+</main>
+<%- include('partials/footer') %>
